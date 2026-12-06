@@ -147,7 +147,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <label class="staff">Initials <input id="staff" maxlength="4" autocomplete="off" aria-label="Your initials"></label>
   <button class="btn pri" id="checkin">+ Check in resident</button>
 </header>
-<div class="demo">Demo only. Every resident here is fictional. Don't enter real resident information.</div>
+<div class="demo">Demo only. The resident here is a placeholder. Don't enter real resident information.</div>
 
 <div class="app">
   <aside class="census">
@@ -168,7 +168,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 <script>
 {
-const KEY = "carechart-demo-v2";
+const KEY = "carechart-demo-v3";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -310,7 +310,7 @@ function seed(){
         ther:{pt:"",ot:"2x / week (positioning)",wb:"Full (FWB)",prec:["Aspiration precautions","Elevate HOB 30°","Fall precautions"],limits:"Turn every 2 hours, off the sacrum. Mechanical (Hoyer) lift with 2 staff for all transfers. Float heels."}},
       {eat:"01",oral:"01",toilethyg:"01",bathe:"01",ubdress:"01",lbdress:"01",shoes:"01",hyg:"01",roll:"01",sitlie:"01",liesit:"01",sitstand:"88",chairbed:"01",toilet:"88",tub:"01",car:"88",walk10:"88",walk50:"88",walk150:"88",curb:"88",pickup:"88",wc50:"01",wc150:"01"},
       [["repo",3.2,"CS",{pos:"Right side",chk:["Skin checked","Heels floated","Brief checked"]}],["skin",10,"AM",{status:"Pressure injury",loc:["Sacrum / coccyx"],size:"1.5 cm x 1 cm",act:["Reported to nurse","Heels floated"],note:"Dressing clean, dry, intact"}],["meal",3,"AM",{meal:"Supper",pct:"50%",ml:"150",assist:"Dependent"}],["bm",100,"JD",{result:"BM",bristol:"1 hard lumps",size:"Small",cont:"Incontinent"}],["bladder",2,"CS",{status:"Incontinent",color:"Dark yellow",care:["Peri care","Brief changed"]}],["therapy",50,"OT",{disc:"OT",min:"25",focus:["Upper body"],tol:"Fair",note:"Positioning in tilt chair, splint on L hand"}]])
-  ];
+  ].filter(r => r.first === "John" && r.last === "Doe"); // one sample resident keeps the demo simple
   // round out each sample chart with the day's earlier meals and fluid passes
   const extra = { "104":[[14,"75%",240],[9,"100%",240]], "108":[[14,"50%",180],[9,"75%",240]], "112":[[14,"50%",120],[9,"25%",120]], "115":[[14,"100%",360],[9,"75%",240]], "121":[[14,"25%",120],[9,"50%",150]] };
   for (const r of R) {
@@ -358,7 +358,7 @@ function renderCensus(){
   const q = ($("q").value || "").toLowerCase();
   const list = S.res.slice().sort((a,b) => String(a.room).localeCompare(String(b.room), undefined, {numeric:true}))
     .filter(r => !q || (r.first + " " + r.last + " " + r.pref + " " + r.room).toLowerCase().includes(q));
-  $("ccount").textContent = S.res.length + " residents";
+  $("ccount").textContent = S.res.length + (S.res.length === 1 ? " resident" : " residents");
   $("rlist").innerHTML = list.map(r => `<button class="rcard${r.id === S.sel ? " on" : ""}" data-r="${esc(r.id)}">
       <div class="rn"><span class="room">${esc(r.room || "--")}</span><span class="nm">${esc(r.last)}, ${esc(r.first)}</span></div>
       <div class="sub">${esc(age(r.dob))}${r.sex ? " " + esc(r.sex) : ""} · ${esc((r.dx || "").split(",")[0])}</div>
@@ -617,7 +617,7 @@ $("main").addEventListener("click", e => {
 });
 $("exp").addEventListener("click", () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type:"application/json"})); a.download = "carechart-demo.json"; a.click(); } catch {} });
 $("imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const o = JSON.parse(t); if (!Array.isArray(o.res)) throw 0; S = o; save(); render(); toast("Imported"); }).catch(() => toast("That file isn't a CareChart export")); e.target.value = ""; });
-$("reset").addEventListener("click", () => confirmBox("Reset the demo?", "This wipes everything charted and brings back the five sample residents.", "Reset", () => { const st = S.staff; S = seed(); S.staff = st; S.sel = S.res[0].id; tab = "overview"; save(); render(); toast("Demo reset"); }));
+$("reset").addEventListener("click", () => confirmBox("Reset the demo?", "This wipes everything charted and brings back the sample resident, John Doe.", "Reset", () => { const st = S.staff; S = seed(); S.staff = st; S.sel = S.res[0].id; tab = "overview"; save(); render(); toast("Demo reset"); }));
 render();
 setInterval(() => { $("shift").textContent = shiftName(); renderCensus(); }, 60000);
 }

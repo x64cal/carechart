@@ -4,7 +4,7 @@ An offline point-of-care charting demo for long-term care, built by a CNA who wo
 
 ### ▶️ **[Open the live demo](https://x64cal.github.io/carechart/)**
 
-> ⚠️ **Demo only.** Every resident in here is a placeholder (John Doe, Jane Doe, and so on). Don't enter real resident information. This isn't a medical record system and isn't HIPAA compliant.
+> ⚠️ **Demo only.** The demo comes with one placeholder resident, John Doe. Don't enter real resident information. This isn't a medical record system and isn't HIPAA compliant.
 
 ---
 
